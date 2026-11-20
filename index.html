@@ -21,14 +21,18 @@
       --sans: "Outfit", "Avenir Next", "Segoe UI", sans-serif;
       --pad-x: clamp(1.25rem, 4vw, 3.6rem);
       --pad-y: clamp(1.15rem, 2.4vh, 2rem);
+      --header-offset: 8.5rem;
     }
 
     * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
 
     html, body { margin: 0; }
 
     body {
       min-height: 100vh;
+      padding-top: var(--header-offset);
       background: var(--bg);
       color: var(--ivory);
       font-family: var(--sans);
@@ -37,20 +41,33 @@
 
     .page {
       position: relative;
-      min-height: 100vh;
+      min-height: calc(100vh - var(--header-offset));
       display: flex;
       flex-direction: column;
-      padding: var(--pad-y) var(--pad-x) 1.35rem;
+      padding: 0.35rem var(--pad-x) 1.35rem;
       overflow: hidden;
     }
 
     .site-header {
-      position: relative;
-      z-index: 2;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 5;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 1.5rem;
+      padding: var(--pad-y) var(--pad-x) 0.55rem;
+      background: var(--bg);
+      border-bottom: 1px solid rgba(243, 239, 230, 0.08);
+      transform: translateY(0);
+      transition: transform 0.4s ease;
+    }
+
+    .site-header.is-hidden {
+      transform: translateY(-100%);
+      pointer-events: none;
     }
 
     .brand {
@@ -265,6 +282,447 @@
       outline-offset: 3px;
     }
 
+    .origen {
+      scroll-margin-top: var(--header-offset);
+      padding: 4.6rem var(--pad-x) 5.1rem;
+      background: var(--bg);
+    }
+
+    .origen-head,
+    .origen-gallery {
+      display: grid;
+      grid-template-columns: 2.087fr 1fr;
+      column-gap: 2.52%;
+      align-items: end;
+    }
+
+    .origen-head { margin-bottom: clamp(1.75rem, 3.5vw, 3.4rem); }
+
+    .origen-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 0.85rem;
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .origen-kicker::before {
+      content: "";
+      width: 1.85rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .origen h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.85rem, 2.55vw, 2.45rem);
+      line-height: 1.15;
+      text-wrap: balance;
+    }
+
+    .origen-lead {
+      margin: 0 0 0.15rem;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 300;
+      line-height: 1.55;
+    }
+
+    .origen-gallery figure {
+      margin: 0;
+      border-radius: 0.7rem;
+      overflow: hidden;
+    }
+
+    .origen-field { aspect-ratio: 601 / 342; }
+
+    .origen-soil { aspect-ratio: 420 / 500; }
+
+    .origen-gallery img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .origen-field img { object-position: center bottom; }
+
+    .unico {
+      scroll-margin-top: var(--header-offset);
+      padding: clamp(4.5rem, 9vh, 6.8rem) var(--pad-x) clamp(4.8rem, 10vh, 7.2rem);
+      background: var(--bg);
+    }
+
+    .unico-head {
+      max-width: 68rem;
+      margin: 0 auto clamp(2.4rem, 5vh, 3.6rem);
+      text-align: center;
+    }
+
+    .unico-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      margin: 0 0 1.45rem;
+      color: var(--gold);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+    }
+
+    .unico-kicker::before,
+    .unico-kicker::after {
+      content: "";
+      width: 1.45rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .unico h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.35rem, 4.15vw, 3.55rem);
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+    }
+
+    .unico h2 span { display: block; }
+
+    .unico-lead {
+      max-width: 44rem;
+      margin: 1.45rem auto 0;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .unico-break { display: block; }
+
+    .unico-escena {
+      position: relative;
+      display: grid;
+      width: min(100%, 76rem);
+      margin: 0 auto;
+    }
+
+    .unico-escena > * { grid-area: 1 / 1; }
+
+    .unico-fondo {
+      justify-self: center;
+      align-self: center;
+      width: min(1024px, 100%);
+      height: auto;
+      pointer-events: none;
+      -webkit-mask-image:
+        linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 14%, #000 74%, transparent 100%);
+      -webkit-mask-composite: destination-in;
+      mask-image:
+        linear-gradient(90deg, transparent 0%, #000 16%, #000 84%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 14%, #000 74%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .unico-layout {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(15rem, 24rem) minmax(0, 1fr);
+      gap: clamp(0.9rem, 1.8vw, 1.6rem);
+      align-items: center;
+      align-self: center;
+      width: min(100%, 68rem);
+      margin: 0 auto;
+    }
+
+    .unico-card {
+      display: flex;
+      flex-direction: column;
+      padding: 1.7rem 1.45rem 1.85rem;
+      border: 1px solid rgba(243, 239, 230, 0.14);
+      border-radius: 0.85rem;
+      background: rgba(7, 7, 6, 0.46);
+      backdrop-filter: blur(8px);
+    }
+
+    .unico-card h3 {
+      margin: 0 0 1.25rem;
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: 1.35rem;
+      color: #e4c98a;
+    }
+
+    .unico-card dl {
+      display: grid;
+      flex: 1;
+      align-content: space-between;
+      gap: 1.05rem;
+      margin: 0;
+    }
+
+    .unico-card dt {
+      margin: 0 0 0.28rem;
+      color: #ddd6c8;
+      font-size: 0.62rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .unico-card dd {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 300;
+      line-height: 1.45;
+    }
+
+    .metodo {
+      scroll-margin-top: var(--header-offset);
+      padding: clamp(4.6rem, 9vh, 6.6rem) var(--pad-x) clamp(5rem, 10vh, 7.2rem);
+    }
+
+    .metodo-head,
+    .metodo-pasos {
+      width: min(100%, 68rem);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .metodo-head { margin-bottom: clamp(3rem, 7vh, 4.8rem); }
+
+    .metodo-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 0.9rem;
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .metodo-kicker::before {
+      content: "";
+      width: 1.85rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .metodo h2 {
+      max-width: 18ch;
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 3.1vw, 2.75rem);
+      line-height: 1.15;
+    }
+
+    .metodo-pasos {
+      display: grid;
+      gap: clamp(3.4rem, 8vh, 5.6rem);
+    }
+
+    .metodo-paso {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(1.5rem, 4vw, 4.2rem);
+      align-items: center;
+    }
+
+    .metodo-paso.is-invertido {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    }
+
+    .metodo-paso.is-invertido .metodo-copy { order: 2; }
+
+    .metodo-paso.is-invertido figure { order: 1; }
+
+    .metodo-indice {
+      margin: 0 0 0.45rem;
+      color: var(--gold);
+      font-family: var(--serif);
+      font-size: 0.95rem;
+      letter-spacing: 0.14em;
+    }
+
+    .metodo h3 {
+      margin: 0 0 0.75rem;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.45rem, 2vw, 1.8rem);
+      line-height: 1.2;
+    }
+
+    .metodo-copy p {
+      max-width: 28rem;
+      margin: 0;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 300;
+      line-height: 1.65;
+    }
+
+    .metodo-paso figure {
+      margin: 0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      aspect-ratio: 1024 / 682;
+      max-width: 640px;
+    }
+
+    .metodo-paso.is-invertido figure { justify-self: start; }
+
+    .metodo-paso:not(.is-invertido) figure { justify-self: end; }
+
+    .metodo-paso img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .metodo-paso:last-child img { object-position: 72% center; }
+
+    .altar {
+      scroll-margin-top: var(--header-offset);
+      padding: clamp(4.6rem, 9vh, 6.6rem) var(--pad-x) clamp(5rem, 10vh, 7.2rem);
+    }
+
+    .altar-head,
+    .altar-cuerpo {
+      width: min(100%, 68rem);
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .altar-head {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: clamp(1.5rem, 4vw, 4rem);
+      align-items: end;
+      margin-bottom: clamp(2.4rem, 5vh, 3.6rem);
+    }
+
+    .altar-kicker {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin: 0 0 0.9rem;
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .altar-kicker::before {
+      content: "";
+      width: 1.85rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .altar h2 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2.15rem, 3.3vw, 3.05rem);
+      line-height: 1.12;
+    }
+
+    .altar-lead {
+      max-width: 28rem;
+      margin: 0;
+      justify-self: end;
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 300;
+      line-height: 1.65;
+    }
+
+    .altar-cuerpo {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(16rem, 0.85fr);
+      gap: clamp(1.4rem, 3vw, 2.8rem);
+      align-items: center;
+    }
+
+    .altar-foto {
+      margin: 0;
+      border-radius: 0.8rem;
+      overflow: hidden;
+      aspect-ratio: 1024 / 768;
+    }
+
+    .altar-foto img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 62%;
+    }
+
+    .altar-etiqueta {
+      margin: 0 0 0.45rem;
+      color: var(--gold);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .altar h3 {
+      margin: 0;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.7rem, 2.2vw, 2.15rem);
+      line-height: 1.15;
+    }
+
+    .altar-detalle {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 1.15rem 1.4rem;
+      margin-top: 1.45rem;
+    }
+
+    .altar-detalle h4 {
+      margin: 0 0 0.65rem;
+      font-family: var(--serif);
+      font-size: 1.02rem;
+      font-weight: 500;
+      color: #e7e1d6;
+    }
+
+    .altar-detalle ul,
+    .altar-detalle p {
+      margin: 0;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 300;
+      line-height: 1.55;
+    }
+
+    .altar-detalle ul {
+      padding: 0;
+      list-style: none;
+    }
+
+    .altar-detalle li + li { margin-top: 0.4rem; }
+
     @media (max-width: 900px) {
       .page { overflow: visible; }
 
@@ -314,36 +772,96 @@
       .facts { width: 100%; }
     }
 
+    @media (max-width: 1100px) {
+      .unico-escena {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .unico-escena > * { grid-area: auto; }
+
+      .unico-fondo {
+        width: min(1024px, 100%);
+        height: clamp(360px, 85vw, 480px);
+        object-fit: cover;
+        object-position: center 42%;
+      }
+
+      .unico-layout {
+        grid-template-columns: 1fr;
+        width: min(100%, 28rem);
+        margin-top: 0.35rem;
+      }
+
+      .unico-hueco { display: none; }
+
+      .metodo-paso,
+      .metodo-paso.is-invertido {
+        grid-template-columns: 1fr;
+        gap: 1.15rem;
+      }
+
+      .metodo-paso figure,
+      .metodo-paso.is-invertido figure {
+        order: -1;
+        justify-self: stretch;
+        max-width: none;
+      }
+
+      .altar-head,
+      .altar-cuerpo,
+      .altar-detalle {
+        grid-template-columns: 1fr;
+      }
+
+      .altar-lead { justify-self: start; }
+    }
+
     @media (max-width: 640px) {
       h1 { font-size: clamp(2.6rem, 12vw, 3.4rem); }
 
       .facts { flex-direction: column; gap: 1rem; }
+
+      .origen-head,
+      .origen-gallery { grid-template-columns: 1fr; }
+
+      .unico h2 { font-size: clamp(2.05rem, 8.4vw, 2.7rem); }
+
+      .unico-break { display: inline; }
+
+      .origen h2 { font-size: clamp(2rem, 8vw, 2.6rem); }
+
+      .origen-lead { margin-bottom: 0; }
     }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
+      .site-header { transition: none; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="site-header">
-      <a class="brand" href="#inicio" aria-label="Juan Minero Tequila">
-        <img src="assets/juan-minero-logo.png" alt="Juan Minero Tequila, 100% de agave">
-      </a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-principal">Menú</button>
-      <nav class="nav" id="nav-principal" aria-label="Principal">
-        <a href="#origen">El origen</a>
-        <a href="#proceso">Proceso único</a>
-        <a href="#exclusividad">La exclusividad</a>
-      </nav>
-    </header>
+  <header class="site-header">
+    <a class="brand" href="#inicio" aria-label="Juan Minero Tequila">
+      <img src="assets/juan-minero-logo.png" alt="Juan Minero Tequila, 100% de agave">
+    </a>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-principal">Menú</button>
+    <nav class="nav" id="nav-principal" aria-label="Principal">
+      <a href="#origen">El origen</a>
+      <a href="#proceso">Proceso único</a>
+      <a href="#metodo">El método</a>
+      <a href="#altar">El altar</a>
+      <a href="#exclusividad">La exclusividad</a>
+    </nav>
+  </header>
 
+  <div class="page" id="inicio">
     <figure class="bottle">
       <img src="assets/juan-minero-botella.jpg" alt="Botella de Juan Minero Tequila Blanco">
     </figure>
 
-    <main class="stage" id="inicio">
+    <main class="stage">
       <span class="rule" aria-hidden="true"></span>
       <h1>Un solo tequila.<em>Perfeccionado.</em></h1>
       <p class="lead">
@@ -384,6 +902,180 @@
     </footer>
   </div>
 
+  <section class="origen" id="origen" aria-labelledby="origen-titulo">
+    <div class="origen-head">
+      <div>
+        <p class="origen-kicker">El origen</p>
+        <h2 id="origen-titulo">La tierra que guarda el fuego de Jalisco</h2>
+      </div>
+      <p class="origen-lead">
+        Ubicados en el corazón de los Altos, nuestros agaves crecen rodeados de cenizas de volcanes
+        milenarios, nutriéndose de minerales puros que definen un perfil de sabor inigualable.
+      </p>
+    </div>
+    <div class="origen-gallery">
+      <figure class="origen-field">
+        <img src="assets/origen-agave.jpg" width="1024" height="768" alt="Hileras de agave azul en tierra roja de Jalisco">
+      </figure>
+      <figure class="origen-soil">
+        <img src="assets/origen-suelo.png" width="420" height="500" alt="Suelo volcánico rojo con fragmentos de roca">
+      </figure>
+    </div>
+  </section>
+
+  <section class="unico" id="proceso" aria-labelledby="proceso-titulo">
+    <header class="unico-head">
+      <p class="unico-kicker">El único blanco</p>
+      <h2 id="proceso-titulo">
+        <span>Una sola etiqueta. Perfeccionada de</span>
+        <span>por vida.</span>
+      </h2>
+      <p class="unico-lead">
+        No diversificamos. No creamos variedades. Dedicamos el año entero a
+        <span class="unico-break">extraer, hornear y destilar un solo blanco.</span>
+      </p>
+    </header>
+    <div class="unico-escena">
+      <img
+        class="unico-fondo"
+        src="assets/proceso-fondo.jpg"
+        width="1024"
+        height="764"
+        alt="Botella de Juan Minero Tequila Blanco entre roca volcánica">
+      <div class="unico-layout">
+      <article class="unico-card">
+        <h3>El Blanco de Autor</h3>
+        <dl>
+          <div>
+            <dt>Materia prima</dt>
+            <dd>100% Agave Tequilana Weber seleccionado a mano</dd>
+          </div>
+          <div>
+            <dt>Horneado</dt>
+            <dd>Cocción lenta en hornos de piedra</dd>
+          </div>
+          <div>
+            <dt>Fermentación</dt>
+            <dd>Natural y lenta, con las levaduras del propio agave</dd>
+          </div>
+          <div>
+            <dt>Expresión</dt>
+            <dd>Blanco, sin barrica: el agave, limpio y directo</dd>
+          </div>
+        </dl>
+      </article>
+      <div class="unico-hueco" aria-hidden="true"></div>
+      <article class="unico-card">
+        <h3>Detalles de elaboración</h3>
+        <dl>
+          <div>
+            <dt>Origen</dt>
+            <dd>Agave de los Altos de Jalisco, en suelo volcánico</dd>
+          </div>
+          <div>
+            <dt>Destilación</dt>
+            <dd>Doble destilación en alambique</dd>
+          </div>
+          <div>
+            <dt>Producción</dt>
+            <dd>Una sola etiqueta. Sin variedades ni ediciones masivas</dd>
+          </div>
+          <div>
+            <dt>Denominación</dt>
+            <dd>Tequila 100% de agave, hecho en México</dd>
+          </div>
+        </dl>
+      </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="metodo" id="metodo" aria-labelledby="metodo-titulo">
+    <header class="metodo-head">
+      <p class="metodo-kicker">El método tradicional</p>
+      <h2 id="metodo-titulo">El paso del tiempo bajo reglas ancestrales</h2>
+    </header>
+    <div class="metodo-pasos">
+      <article class="metodo-paso">
+        <div class="metodo-copy">
+          <p class="metodo-indice">01</p>
+          <h3>Cosecha del jimador</h3>
+          <p>La coa abre el agave en el campo. El jimador retira las pencas al ras y deja solo la piña, el corazón que sigue al horno.</p>
+        </div>
+        <figure>
+          <img src="assets/metodo-coa.jpg" width="1024" height="682" alt="Coa cortando la piña de un agave">
+        </figure>
+      </article>
+      <article class="metodo-paso is-invertido">
+        <div class="metodo-copy">
+          <p class="metodo-indice">02</p>
+          <h3>La piña</h3>
+          <p>Lo que queda es un corazón cerrado. En esa corteza está el almidón que la cocción lenta en horno de piedra convierte en miel.</p>
+        </div>
+        <figure>
+          <img src="assets/metodo-pina.jpg" width="1024" height="682" alt="Corteza de una piña de agave">
+        </figure>
+      </article>
+      <article class="metodo-paso">
+        <div class="metodo-copy">
+          <p class="metodo-indice">03</p>
+          <h3>Después del horno</h3>
+          <p>Las piñas cocidas se desgarran. La fibra suelta el dulzor que la fermentación natural va a transformar.</p>
+        </div>
+        <figure>
+          <img src="assets/metodo-fibra.jpg" width="682" height="1024" alt="Fibra de agave cocido sobre el molino">
+        </figure>
+      </article>
+      <article class="metodo-paso is-invertido">
+        <div class="metodo-copy">
+          <p class="metodo-indice">04</p>
+          <h3>La medida del alambique</h3>
+          <p>La doble destilación se vigila de cerca. El calor se lee y se sostiene hasta dejar el blanco limpio.</p>
+        </div>
+        <figure>
+          <img src="assets/metodo-medida.jpg" width="1024" height="682" alt="Termómetro del proceso de destilación">
+        </figure>
+      </article>
+    </div>
+  </section>
+
+  <section class="altar" id="altar" aria-labelledby="altar-titulo">
+    <header class="altar-head">
+      <div>
+        <p class="altar-kicker">El altar ritual</p>
+        <h2 id="altar-titulo">Coctelería de Alta Reserva</h2>
+      </div>
+      <p class="altar-lead">
+        Juan Minero se sirve derecho, en copa de cristal. Este cóctel abre el blanco sin cubrir el agave.
+      </p>
+    </header>
+    <div class="altar-cuerpo">
+      <figure class="altar-foto">
+        <img src="assets/altar-botellas.jpg" width="1024" height="768" alt="Botellas de Juan Minero Tequila Blanco sobre una mesa de madera">
+      </figure>
+      <div class="altar-receta">
+        <p class="altar-etiqueta">Cóctel insignia</p>
+        <h3>El Altar</h3>
+        <div class="altar-detalle">
+          <div>
+            <h4>Ingredientes</h4>
+            <ul>
+              <li>60 ml de Juan Minero Blanco</li>
+              <li>15 ml de jarabe de agave</li>
+              <li>2 golpes de amargo de naranja</li>
+              <li>Hielo</li>
+              <li>Cáscara de naranja</li>
+            </ul>
+          </div>
+          <div>
+            <h4>Preparación</h4>
+            <p>En un vaso mezclador con hielo, vierte el blanco, el jarabe y el amargo. Remueve unos 30 segundos, hasta que enfríe. Sirve en un vaso bajo, sobre hielo, y termina con la cáscara de naranja.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <script>
     (function () {
       const log = (...args) => console.info("[juan-minero]", ...args);
@@ -400,6 +1092,59 @@
       }
       const menuToggle = document.querySelector(".menu-toggle");
       const nav = document.getElementById("nav-principal");
+      const header = document.querySelector(".site-header");
+
+      const sincronizarAltoBarra = () => {
+        if (!header) return;
+        const alto = header.offsetHeight;
+        document.documentElement.style.setProperty("--header-offset", `${alto}px`);
+        log("Alto de la barra", `${alto}px`);
+      };
+
+      if (header) {
+        sincronizarAltoBarra();
+        window.addEventListener("resize", sincronizarAltoBarra);
+
+        let ultimoScroll = window.scrollY;
+        let oculta = false;
+        const umbral = 12;
+
+        const mostrarBarra = () => {
+          if (!oculta) return;
+          oculta = false;
+          header.classList.remove("is-hidden");
+          header.removeAttribute("inert");
+          log("Barra visible");
+        };
+
+        const ocultarBarra = () => {
+          if (oculta) return;
+          oculta = true;
+          header.classList.add("is-hidden");
+          header.setAttribute("inert", "");
+          if (nav && nav.classList.contains("is-open")) {
+            nav.classList.remove("is-open");
+            if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+            log("Menú cerrado al ocultar la barra");
+          }
+          log("Barra oculta");
+        };
+
+        window.addEventListener("scroll", () => {
+          const actual = window.scrollY;
+          const delta = actual - ultimoScroll;
+          if (actual <= 0) {
+            mostrarBarra();
+          } else if (delta > umbral) {
+            ocultarBarra();
+          } else if (delta < -umbral) {
+            mostrarBarra();
+          }
+          ultimoScroll = actual;
+        }, { passive: true });
+      } else {
+        warn("No se encontró la barra de navegación");
+      }
 
       if (foto) {
         foto.addEventListener("load", () => log("Imagen de botella cargada"));
@@ -409,6 +1154,101 @@
         }
       } else {
         warn("No se encontró la imagen de la botella");
+      }
+
+      const fondoProceso = document.querySelector(".unico-fondo");
+      if (fondoProceso) {
+        const revisarFondo = () => {
+          const caja = fondoProceso.getBoundingClientRect();
+          const ancho = Math.round(caja.width);
+          const alto = Math.round(caja.height);
+          log(
+            "Fondo de proceso cargado",
+            `${fondoProceso.naturalWidth}×${fondoProceso.naturalHeight} px`,
+            `en pantalla ${ancho}×${alto}`
+          );
+          if (ancho > fondoProceso.naturalWidth || alto > fondoProceso.naturalHeight) {
+            warn("El fondo de proceso se muestra más grande que su archivo");
+          }
+          if (ancho < 120 || alto < 80) {
+            warn("El fondo de proceso casi no se ve", `${ancho}×${alto}`);
+          }
+        };
+        fondoProceso.addEventListener("load", revisarFondo);
+        fondoProceso.addEventListener("error", () => warn("No se pudo cargar el fondo de la sección de proceso"));
+        if (fondoProceso.complete && fondoProceso.naturalWidth === 0) {
+          warn("El fondo de la sección de proceso no está disponible");
+        } else if (fondoProceso.complete) {
+          revisarFondo();
+        }
+      } else {
+        warn("No se encontró el fondo de la sección de proceso");
+      }
+
+      document.querySelectorAll(".origen img").forEach((imagen) => {
+        const nombre = imagen.alt || "origen";
+        const revisar = () => {
+          const caja = imagen.getBoundingClientRect();
+          const ancho = Math.round(caja.width);
+          const alto = Math.round(caja.height);
+          log("Imagen de origen cargada", nombre, `${imagen.naturalWidth}×${imagen.naturalHeight} px`, `en pantalla ${ancho}×${alto}`);
+          if (ancho > imagen.naturalWidth || alto > imagen.naturalHeight) {
+            warn("La imagen de origen se muestra más grande que su archivo", nombre);
+          }
+        };
+        imagen.addEventListener("load", revisar);
+        imagen.addEventListener("error", () => warn("No se pudo cargar una imagen de origen", nombre));
+        if (imagen.complete && imagen.naturalWidth === 0) {
+          warn("Una imagen de origen no está disponible", nombre);
+        } else if (imagen.complete) {
+          revisar();
+        }
+      });
+
+      document.querySelectorAll(".metodo img").forEach((imagen) => {
+        const nombre = imagen.alt || "método";
+        const revisar = () => {
+          const caja = imagen.getBoundingClientRect();
+          const ancho = Math.round(caja.width);
+          const alto = Math.round(caja.height);
+          log("Imagen de método cargada", nombre, `${imagen.naturalWidth}×${imagen.naturalHeight} px`, `en pantalla ${ancho}×${alto}`);
+          if (ancho > imagen.naturalWidth || alto > imagen.naturalHeight) {
+            warn("La imagen de método se muestra más grande que su archivo", nombre);
+          }
+        };
+        imagen.addEventListener("load", revisar);
+        imagen.addEventListener("error", () => warn("No se pudo cargar una imagen del método", nombre));
+        if (imagen.complete && imagen.naturalWidth === 0) {
+          warn("Una imagen del método no está disponible", nombre);
+        } else if (imagen.complete) {
+          revisar();
+        }
+      });
+
+      const fotoAltar = document.querySelector(".altar-foto img");
+      if (fotoAltar) {
+        const revisarAltar = () => {
+          const caja = fotoAltar.getBoundingClientRect();
+          const ancho = Math.round(caja.width);
+          const alto = Math.round(caja.height);
+          log(
+            "Imagen del altar cargada",
+            `${fotoAltar.naturalWidth}×${fotoAltar.naturalHeight} px`,
+            `en pantalla ${ancho}×${alto}`
+          );
+          if (ancho > fotoAltar.naturalWidth || alto > fotoAltar.naturalHeight) {
+            warn("La imagen del altar se muestra más grande que su archivo");
+          }
+        };
+        fotoAltar.addEventListener("load", revisarAltar);
+        fotoAltar.addEventListener("error", () => warn("No se pudo cargar la imagen del altar"));
+        if (fotoAltar.complete && fotoAltar.naturalWidth === 0) {
+          warn("La imagen del altar no está disponible");
+        } else if (fotoAltar.complete) {
+          revisarAltar();
+        }
+      } else {
+        warn("No se encontró la imagen del altar");
       }
 
       if (menuToggle && nav) {
