@@ -723,6 +723,124 @@
 
     .altar-detalle li + li { margin-top: 0.4rem; }
 
+    .giro {
+      position: relative;
+      height: 220vh;
+      margin-top: calc(var(--header-offset) * -1);
+      background: var(--bg);
+      scroll-margin-top: var(--header-offset);
+    }
+
+    .giro-fijo {
+      position: sticky;
+      top: 0;
+      display: grid;
+      place-items: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .giro-marco {
+      position: absolute;
+      top: 50%;
+      right: 4%;
+      width: min(56vw, calc(94vh * 876 / 1024), 860px);
+      margin: 0;
+      aspect-ratio: 876 / 1024;
+      overflow: hidden;
+      background: var(--bg);
+      transform: translate(var(--dx, 0px), calc(-50% + var(--dy, 0px)));
+      opacity: var(--botella, 1);
+      filter: blur(calc((1 - var(--botella, 1)) * 6px));
+      will-change: transform, opacity, filter;
+      z-index: 1;
+      -webkit-mask-image:
+        linear-gradient(90deg, transparent 0%, #000 8%, #000 94%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+      -webkit-mask-composite: destination-in;
+      mask-image:
+        linear-gradient(90deg, transparent 0%, #000 8%, #000 94%, transparent 100%),
+        linear-gradient(180deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+      mask-composite: intersect;
+    }
+
+    .giro-bienvenida {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: calc(var(--header-offset) + 0.4rem) var(--pad-x) 1.35rem;
+      opacity: max(0, calc(1 - var(--viaje, 0) * 3));
+      transform: translateY(calc(var(--viaje, 0) * -2.5rem));
+      pointer-events: none;
+    }
+
+    .giro-bienvenida .stage {
+      margin-top: auto;
+      margin-bottom: auto;
+      pointer-events: auto;
+    }
+
+    .giro-marco canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .giro-texto {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      top: 50%;
+      width: min(38rem, calc(100% - var(--pad-x) * 2));
+      text-align: center;
+      opacity: var(--texto, 0);
+      transform: translate(-50%, calc(-50% + (1 - var(--texto, 0)) * 2.5rem));
+      filter: blur(calc((1 - var(--texto, 0)) * 4px));
+      pointer-events: none;
+    }
+
+    .giro.is-abierta .giro-texto { pointer-events: auto; }
+
+    .giro-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0 0 0.85rem;
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .giro-kicker::before,
+    .giro-kicker::after {
+      content: "";
+      width: 1.85rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .giro-texto h2 {
+      margin: 0 0 1rem;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      line-height: 1.1;
+    }
+
+    .giro-texto p {
+      margin: 0 0 0.9rem;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
     @media (max-width: 900px) {
       .page { overflow: visible; }
 
@@ -816,6 +934,60 @@
       }
 
       .altar-lead { justify-self: start; }
+
+      .giro { height: 200vh; }
+
+      .giro-fijo,
+      .giro.is-abierta .giro-fijo {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 0.35rem;
+        height: 100vh;
+        padding: calc(var(--header-offset) + 0.2rem) 0 0.7rem;
+      }
+
+      .giro-marco,
+      .giro.is-abierta .giro-marco {
+        position: relative;
+        top: auto;
+        right: auto;
+        flex: 0 0 auto;
+        width: min(78vw, 300px);
+        margin: 0 auto;
+        transform: translate(var(--dx, 0px), var(--dy, 0px));
+        order: 2;
+      }
+
+      .giro-bienvenida {
+        position: relative;
+        inset: auto;
+        z-index: 2;
+        order: 1;
+        width: 100%;
+        opacity: max(0, calc(1 - var(--viaje, 0) * 2.2));
+        transform: none;
+        padding: 0 var(--pad-x) 0.2rem;
+        pointer-events: none;
+      }
+
+      .giro-bienvenida .stage {
+        margin: 0;
+        pointer-events: auto;
+      }
+
+      .giro-bienvenida .notes,
+      .giro-bienvenida .site-footer { display: none; }
+
+      .giro-texto {
+        top: calc(50% + var(--header-offset) / 2);
+        width: calc(100% - var(--pad-x) * 2);
+      }
+
+      .giro-texto h2 { font-size: 1.8rem; }
+
+      .giro-texto p { font-size: 0.86rem; }
     }
 
     @media (max-width: 640px) {
@@ -838,6 +1010,19 @@
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .site-header { transition: none; }
+      .giro { height: auto; }
+      .giro-fijo { position: relative; height: auto; min-height: 100vh; padding: 2rem 0 3rem; }
+      .giro-marco,
+      .giro.is-abierta .giro-marco {
+        position: relative;
+        top: auto;
+        right: auto;
+        margin: 0 auto;
+        transform: none;
+        opacity: 1;
+        filter: none;
+      }
+      .giro-texto { display: block; opacity: 1; transform: none; filter: none; position: static; left: auto; top: auto; width: min(36rem, 100%); margin: 0 auto; pointer-events: auto; padding: 0 var(--pad-x) 2rem; }
     }
   </style>
 </head>
@@ -848,6 +1033,7 @@
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-principal">Menú</button>
     <nav class="nav" id="nav-principal" aria-label="Principal">
+      <a href="#leyenda">La leyenda</a>
       <a href="#origen">El origen</a>
       <a href="#proceso">Proceso único</a>
       <a href="#metodo">El método</a>
@@ -856,51 +1042,59 @@
     </nav>
   </header>
 
-  <div class="page" id="inicio">
-    <figure class="bottle">
-      <img src="assets/juan-minero-botella.jpg" alt="Botella de Juan Minero Tequila Blanco">
-    </figure>
-
-    <main class="stage">
-      <span class="rule" aria-hidden="true"></span>
-      <h1>Un solo tequila.<em>Perfeccionado.</em></h1>
-      <p class="lead">
-        No creamos variedades. Consagramos todo nuestro agave azul seleccionado a mano en una única
-        barrica de reposado excepcional. Robusto, íntimo y eterno.
-      </p>
-      <section class="notes" aria-labelledby="notas-titulo">
-        <p id="notas-titulo">Notas de cata de nuestra barrica única</p>
-        <ul>
-          <li>
-            <h2>Agave Cocido</h2>
-            <p>Dulzura profunda horneada en hornos de piedra.</p>
-          </li>
-          <li>
-            <h2>Vainilla Negra</h2>
-            <p>Matiz sutil y aterciopelado de vainas silvestres.</p>
-          </li>
-          <li>
-            <h2>Roble Ahumado</h2>
-            <p>Carácter complejo de maderas tostadas.</p>
-          </li>
-        </ul>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="facts">
-        <p>
-          <span>Ubicación destilería</span>
-          <strong>Tequila, Jalisco, MX</strong>
-        </p>
-        <p>
-          <span>Contenido neto</span>
-          <strong>750 ml — 40% Alc. Vol.</strong>
-        </p>
+  <section class="giro" id="inicio" aria-labelledby="leyenda-titulo">
+    <div class="giro-fijo">
+      <figure class="giro-marco">
+        <canvas id="giro-lienzo" width="876" height="1024" aria-label="Botella de Juan Minero girando sobre la piedra, hasta la etiqueta trasera"></canvas>
+      </figure>
+      <div class="giro-bienvenida">
+        <main class="stage">
+          <span class="rule" aria-hidden="true"></span>
+          <h1>Un solo tequila.<em>Perfeccionado.</em></h1>
+          <p class="lead">
+            No creamos variedades. Consagramos todo nuestro agave azul seleccionado a mano en una única
+            barrica de reposado excepcional. Robusto, íntimo y eterno.
+          </p>
+          <section class="notes" aria-labelledby="notas-titulo">
+            <p id="notas-titulo">Notas de cata de nuestra barrica única</p>
+            <ul>
+              <li>
+                <h2>Agave Cocido</h2>
+                <p>Dulzura profunda horneada en hornos de piedra.</p>
+              </li>
+              <li>
+                <h2>Vainilla Negra</h2>
+                <p>Matiz sutil y aterciopelado de vainas silvestres.</p>
+              </li>
+              <li>
+                <h2>Roble Ahumado</h2>
+                <p>Carácter complejo de maderas tostadas.</p>
+              </li>
+            </ul>
+          </section>
+        </main>
+        <footer class="site-footer">
+          <div class="facts">
+            <p>
+              <span>Ubicación destilería</span>
+              <strong>Tequila, Jalisco, MX</strong>
+            </p>
+            <p>
+              <span>Contenido neto</span>
+              <strong>750 ml — 40% Alc. Vol.</strong>
+            </p>
+          </div>
+          <p class="responsible">Producido con respeto. Consumo responsable.</p>
+        </footer>
       </div>
-      <p class="responsible">Producido con respeto. Consumo responsable.</p>
-    </footer>
-  </div>
+      <article class="giro-texto" id="leyenda">
+        <p class="giro-kicker">La etiqueta</p>
+        <h2 id="leyenda-titulo">Juan Minero</h2>
+        <p>Juan Minero, leyenda representativa de Etzatlán, Jalisco, es un recuerdo generacional. Nos platica que aún después de la muerte el obrero Juan, en busca del tesoro del que en vida privado fue, su camino sigue iluminando cual lamparita solitaria en la oscuridad.</p>
+        <p>No estamos seguros que Juan Minero su pena algún día cure, o que en algún lugar reconozca su fortuna encontrarle. Pero podemos asegurar el disfrute del tesoro que en tequila «Juan Minero» usted acaba de encontrar.</p>
+      </article>
+    </div>
+  </section>
 
   <section class="origen" id="origen" aria-labelledby="origen-titulo">
     <div class="origen-head">
@@ -1264,6 +1458,177 @@
       });
 
       log("Landing lista");
+
+      const seccionGiro = document.querySelector(".giro");
+      const lienzo = document.getElementById("giro-lienzo");
+      const totalCuadros = 34;
+      if (seccionGiro && lienzo) {
+        const contexto = lienzo.getContext("2d");
+        const ANCHO = 876;
+        const ALTO = 1024;
+        // Fotos originales en HD (con la corrección de color del primer cuadro) sobre el fondo original.
+        const FOTO = { x: 316.26, y: 212.26, w: 246.49, h: 588.49 };
+        // Encuadre final: la etiqueta trasera llenando el marco.
+        const VISTA_FINAL = { cx: 440, cy: 565, h: 320 };
+        const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const cuadros = [];
+        let listos = 0;
+        let destino = 0;
+        let mostrado = 0;
+        let textoAbierto = false;
+
+        const limitar = (v, a = 0, b = 1) => Math.min(Math.max(v, a), b);
+        const suave = (t) => t * t * (3 - 2 * t);
+        const tramo = (v, inicio, fin) => suave(limitar((v - inicio) / (fin - inicio)));
+        // Curva más lineal: sigue al scroll sin frenarse en los extremos (sin "scroll muerto").
+        const fluido = (v, inicio, fin) => {
+          const t = limitar((v - inicio) / (fin - inicio));
+          return t * 0.55 + suave(t) * 0.45;
+        };
+        const listo = (img) => img && img.complete && img.naturalWidth > 0;
+
+        const marco = seccionGiro.querySelector(".giro-marco");
+        const fijo = seccionGiro.querySelector(".giro-fijo");
+        const cabecera = document.querySelector(".site-header");
+        let maxDx = 0;
+        let maxDy = 0;
+
+        const fondo = new Image();
+        fondo.src = "assets/giro/hd/fondo.jpg";
+        fondo.addEventListener("load", () => dibujar(mostrado));
+
+        const ajustarLienzo = () => {
+          const caja = lienzo.getBoundingClientRect();
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = Math.max(1, Math.round(caja.width * dpr));
+          const h = Math.max(1, Math.round(caja.height * dpr));
+          if (lienzo.width !== w || lienzo.height !== h) {
+            lienzo.width = w;
+            lienzo.height = h;
+            contexto.imageSmoothingEnabled = true;
+            contexto.imageSmoothingQuality = "high";
+          }
+        };
+
+        const dibujar = (v) => {
+          const giro = fluido(v, 0, 0.5);
+          const acercar = fluido(v, 0.1, 0.62);
+          // Empuje lento y continuo mientras se lee la etiqueta y la botella se desvanece.
+          const deriva = fluido(v, 0.55, 1);
+
+          // Cámara: interpola del cuadro completo al encuadre de la etiqueta.
+          const vh = (ALTO + (VISTA_FINAL.h - ALTO) * acercar) * (1 - 0.1 * deriva);
+          const vw = vh * (ANCHO / ALTO);
+          const cx = ANCHO / 2 + (VISTA_FINAL.cx - ANCHO / 2) * acercar;
+          const cy = ALTO / 2 + (VISTA_FINAL.cy - ALTO / 2) * acercar;
+          const k = lienzo.width / vw;
+          const ox = -(cx - vw / 2) * k;
+          const oy = -(cy - vh / 2) * k;
+          const pintar = (img, x, y, w, h) => contexto.drawImage(img, ox + x * k, oy + y * k, w * k, h * k);
+
+          const posicion = giro * (totalCuadros - 1);
+          const a = Math.floor(posicion);
+          const b = Math.min(a + 1, totalCuadros - 1);
+          const mezcla = posicion - a;
+          if (!listo(cuadros[a])) return;
+
+          contexto.globalAlpha = 1;
+          contexto.fillStyle = "#0b0907";
+          contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+          if (listo(fondo)) pintar(fondo, 0, 0, ANCHO, ALTO);
+          pintar(cuadros[a], FOTO.x, FOTO.y, FOTO.w, FOTO.h);
+          if (mezcla > 0.01 && b !== a && listo(cuadros[b])) {
+            contexto.globalAlpha = mezcla;
+            pintar(cuadros[b], FOTO.x, FOTO.y, FOTO.w, FOTO.h);
+          }
+          contexto.globalAlpha = 1;
+        };
+
+        for (let i = 1; i <= totalCuadros; i += 1) {
+          const imagen = new Image();
+          const nombre = String(i).padStart(2, "0");
+          imagen.src = `assets/giro/hd/${nombre}.webp`;
+          imagen.addEventListener("load", () => {
+            listos += 1;
+            if (listos === totalCuadros) log("Montaje de giro listo", `${totalCuadros} cuadros`);
+            dibujar(mostrado);
+          });
+          imagen.addEventListener("error", () => warn("No se pudo cargar un cuadro del montaje", nombre));
+          cuadros.push(imagen);
+        }
+
+        // Mide cuánto debe viajar la botella para quedar al centro de la escena.
+        const medirCentro = () => {
+          seccionGiro.style.setProperty("--dx", "0px");
+          seccionGiro.style.setProperty("--dy", "0px");
+          const r = marco.getBoundingClientRect();
+          const f = fijo.getBoundingClientRect();
+          maxDx = f.left + f.width / 2 - (r.left + r.width / 2);
+          if (window.innerWidth <= 900) {
+            const alto = cabecera ? cabecera.offsetHeight : 0;
+            maxDy = f.top + (alto + f.height) / 2 - (r.top + r.height / 2);
+          } else {
+            maxDy = 0;
+          }
+        };
+
+        const aplicarEstado = (v) => {
+          const mover = fluido(v, 0, 0.5);
+          seccionGiro.style.setProperty("--viaje", v.toFixed(4));
+          seccionGiro.style.setProperty("--dx", `${(maxDx * mover).toFixed(1)}px`);
+          seccionGiro.style.setProperty("--dy", `${(maxDy * mover).toFixed(1)}px`);
+          seccionGiro.style.setProperty("--botella", reducido ? "1" : (1 - tramo(v, 0.64, 0.86)).toFixed(4));
+          seccionGiro.style.setProperty("--texto", tramo(v, 0.74, 0.97).toFixed(4));
+          const abrir = v > 0.75;
+          if (abrir !== textoAbierto) {
+            textoAbierto = abrir;
+            seccionGiro.classList.toggle("is-abierta", abrir);
+          }
+          dibujar(v);
+        };
+
+        const leerScroll = () => {
+          if (reducido) return 0.65;
+          const recorrido = Math.max(seccionGiro.offsetHeight - window.innerHeight, 1);
+          const avance = limitar(-seccionGiro.getBoundingClientRect().top, 0, recorrido);
+          return limitar(avance / recorrido);
+        };
+
+        let enCurso = false;
+        let ultimo = 0;
+        const animar = (ahora) => {
+          const dt = Math.min((ahora - (ultimo || ahora)) / 1000, 0.05);
+          ultimo = ahora;
+          // Suavizado independiente de los fps.
+          mostrado += (destino - mostrado) * (1 - Math.exp(-dt * 7));
+          if (Math.abs(destino - mostrado) < 0.0005) mostrado = destino;
+          aplicarEstado(mostrado);
+          if (mostrado !== destino) {
+            window.requestAnimationFrame(animar);
+          } else {
+            enCurso = false;
+            ultimo = 0;
+          }
+        };
+        const pedirGiro = () => {
+          destino = leerScroll();
+          if (!enCurso) {
+            enCurso = true;
+            window.requestAnimationFrame(animar);
+          }
+        };
+
+        ajustarLienzo();
+        medirCentro();
+        destino = leerScroll();
+        mostrado = destino;
+        aplicarEstado(mostrado);
+        window.addEventListener("scroll", pedirGiro, { passive: true });
+        window.addEventListener("resize", () => { ajustarLienzo(); medirCentro(); aplicarEstado(mostrado); pedirGiro(); });
+        log("Giro suave iniciado", `${totalCuadros} cuadros`);
+      } else {
+        warn("No se encontró la secuencia de giro");
+      }
     })();
   </script>
 </body>
