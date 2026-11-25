@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Juan Minero. Un solo tequila, perfeccionado.">
   <title>Juan Minero — Tequila</title>
+  <script>
+    try { if (localStorage.getItem("jm-edad") === "si") document.documentElement.classList.add("edad-ok"); } catch (e) {}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,500&display=swap" rel="stylesheet">
@@ -451,8 +454,7 @@
       padding: 1.7rem 1.45rem 1.85rem;
       border: 1px solid rgba(243, 239, 230, 0.14);
       border-radius: 0.85rem;
-      background: rgba(7, 7, 6, 0.46);
-      backdrop-filter: blur(8px);
+      background: rgba(7, 7, 6, 0.72);
     }
 
     .unico-card h3 {
@@ -749,10 +751,9 @@
       aspect-ratio: 876 / 1024;
       overflow: hidden;
       background: var(--bg);
-      transform: translate(var(--dx, 0px), calc(-50% + var(--dy, 0px)));
+      transform: translate(var(--dx, 0px), calc(-50% + var(--dy, 0px))) scale(calc(1 + (1 - var(--botella, 1)) * 0.06));
       opacity: var(--botella, 1);
-      filter: blur(calc((1 - var(--botella, 1)) * 6px));
-      will-change: transform, opacity, filter;
+      will-change: transform, opacity;
       z-index: 1;
       -webkit-mask-image:
         linear-gradient(90deg, transparent 0%, #000 8%, #000 94%, transparent 100%),
@@ -956,7 +957,7 @@
         flex: 0 0 auto;
         width: min(78vw, 300px);
         margin: 0 auto;
-        transform: translate(var(--dx, 0px), var(--dy, 0px));
+        transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(calc(1 + (1 - var(--botella, 1)) * 0.06));
         order: 2;
       }
 
@@ -1020,16 +1021,279 @@
         margin: 0 auto;
         transform: none;
         opacity: 1;
-        filter: none;
       }
       .giro-texto { display: block; opacity: 1; transform: none; filter: none; position: static; left: auto; top: auto; width: min(36rem, 100%); margin: 0 auto; pointer-events: auto; padding: 0 var(--pad-x) 2rem; }
+    }
+
+    /* ---------- Verificación de edad ---------- */
+    html:not(.edad-ok) { overflow: hidden; }
+
+    .edad {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem var(--pad-x);
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(198, 161, 91, 0.12), transparent 60%),
+        rgba(7, 7, 6, 0.97);
+      text-align: center;
+      transition: opacity 0.5s ease;
+    }
+
+    .edad-ok .edad { display: none; }
+
+    .edad.is-saliendo {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .edad-caja {
+      width: min(30rem, 100%);
+      animation: edad-entrada 0.7s ease both;
+    }
+
+    .edad-caja img {
+      display: block;
+      height: 7.5rem;
+      width: auto;
+      margin: 0 auto 1.6rem;
+      mix-blend-mode: lighten;
+    }
+
+    .edad-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      margin: 0 0 0.9rem;
+      color: var(--gold);
+      font-size: 0.68rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .edad-kicker::before,
+    .edad-kicker::after {
+      content: "";
+      width: 1.85rem;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .edad h2 {
+      margin: 0 0 0.8rem;
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: clamp(1.9rem, 4vw, 2.5rem);
+      line-height: 1.15;
+    }
+
+    .edad-texto {
+      margin: 0 0 1.8rem;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.6;
+    }
+
+    .edad-acciones {
+      display: flex;
+      justify-content: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .edad-acciones[hidden] { display: none; }
+
+    .edad-acciones button {
+      min-width: 9.5rem;
+      padding: 0.9rem 1.4rem;
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ivory);
+      font: 500 0.74rem/1 var(--sans);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .edad-acciones .edad-si {
+      background: var(--gold);
+      color: #120f0a;
+    }
+
+    .edad-acciones button:hover {
+      border-color: var(--gold-soft);
+      background: var(--gold-soft);
+      color: #120f0a;
+    }
+
+    .edad-acciones button:focus-visible {
+      outline: 2px solid var(--ivory);
+      outline-offset: 3px;
+    }
+
+    .edad-legal {
+      margin: 1.8rem 0 0;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    @keyframes edad-entrada {
+      from { opacity: 0; transform: translateY(0.75rem); }
+      to { opacity: 1; transform: none; }
+    }
+
+    /* ---------- Pie de página ---------- */
+    .pie {
+      position: relative;
+      padding: clamp(3.5rem, 8vw, 6rem) var(--pad-x) 1.6rem;
+      border-top: 1px solid var(--line);
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(198, 161, 91, 0.08), transparent 55%),
+        var(--bg);
+    }
+
+    .pie-rejilla {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1.2fr;
+      gap: clamp(2rem, 5vw, 4.5rem);
+      max-width: 72rem;
+      margin: 0 auto;
+    }
+
+    .pie-marca img {
+      display: block;
+      height: 6.5rem;
+      width: auto;
+      margin-bottom: 1.1rem;
+      mix-blend-mode: lighten;
+    }
+
+    .pie-marca p {
+      margin: 0;
+      max-width: 22rem;
+      font-family: var(--serif);
+      font-size: 1.35rem;
+      line-height: 1.3;
+      color: var(--ivory);
+    }
+
+    .pie-marca em {
+      display: block;
+      color: var(--gold);
+    }
+
+    .pie h2 {
+      margin: 0 0 1.1rem;
+      color: var(--gold);
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .pie ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pie li + li { margin-top: 0.65rem; }
+
+    .pie a {
+      color: var(--text);
+      font-size: 0.9rem;
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .pie a:hover,
+    .pie a:focus-visible { color: var(--gold-soft); }
+
+    .pie-datos span,
+    .pie-datos strong { display: block; }
+
+    .pie-datos span {
+      margin-bottom: 0.2rem;
+      color: var(--muted);
+      font-size: 0.58rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .pie-datos strong {
+      color: #e6e0d4;
+      font-size: 0.9rem;
+      font-weight: 400;
+    }
+
+    .pie .pie-datos li + li { margin-top: 0.9rem; }
+
+    .pie-aviso {
+      max-width: 72rem;
+      margin: clamp(2.5rem, 5vw, 3.5rem) auto 0;
+      padding: 1.1rem 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      color: var(--ivory);
+      font-size: 0.74rem;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+
+    .pie-legal {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+      flex-wrap: wrap;
+      max-width: 72rem;
+      margin: 1.2rem auto 0;
+      color: var(--muted);
+      font-size: 0.74rem;
+    }
+
+    .pie-legal p { margin: 0; }
+
+    @media (max-width: 900px) {
+      .pie-rejilla { grid-template-columns: 1fr 1fr; }
+      .pie-marca { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 640px) {
+      .pie-rejilla { grid-template-columns: 1fr; }
+      .pie-legal { flex-direction: column; align-items: center; text-align: center; }
+      .edad-acciones button { flex: 1 1 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .edad, .edad-caja { animation: none; transition: none; }
     }
   </style>
 </head>
 <body>
+  <div class="edad" id="edad" role="dialog" aria-modal="true" aria-labelledby="edad-titulo" aria-describedby="edad-texto">
+    <div class="edad-caja">
+      <img src="assets/juan-minero-logo.webp" alt="Juan Minero Tequila">
+      <p class="edad-kicker">Bienvenido</p>
+      <h2 id="edad-titulo">¿Eres mayor de edad?</h2>
+      <p class="edad-texto" id="edad-texto">Para entrar a Juan Minero debes tener 18 años o más, la edad legal para consumir alcohol en México.</p>
+      <div class="edad-acciones">
+        <button type="button" class="edad-si">Sí, tengo 18+</button>
+        <button type="button" class="edad-no">No</button>
+      </div>
+      <p class="edad-legal">Producido con respeto. Consumo responsable.</p>
+    </div>
+  </div>
   <header class="site-header">
     <a class="brand" href="#inicio" aria-label="Juan Minero Tequila">
-      <img src="assets/juan-minero-logo.png" alt="Juan Minero Tequila, 100% de agave">
+      <img src="assets/juan-minero-logo.webp" alt="Juan Minero Tequila, 100% de agave">
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-principal">Menú</button>
     <nav class="nav" id="nav-principal" aria-label="Principal">
@@ -1109,10 +1373,10 @@
     </div>
     <div class="origen-gallery">
       <figure class="origen-field">
-        <img src="assets/origen-agave.jpg" width="1024" height="768" alt="Hileras de agave azul en tierra roja de Jalisco">
+        <img src="assets/origen-agave.webp" width="1024" height="768" alt="Hileras de agave azul en tierra roja de Jalisco">
       </figure>
       <figure class="origen-soil">
-        <img src="assets/origen-suelo.png" width="420" height="500" alt="Suelo volcánico rojo con fragmentos de roca">
+        <img src="assets/origen-suelo.webp" width="420" height="500" alt="Suelo volcánico rojo con fragmentos de roca">
       </figure>
     </div>
   </section>
@@ -1132,7 +1396,7 @@
     <div class="unico-escena">
       <img
         class="unico-fondo"
-        src="assets/proceso-fondo.jpg"
+        src="assets/proceso-fondo.webp"
         width="1024"
         height="764"
         alt="Botella de Juan Minero Tequila Blanco entre roca volcánica">
@@ -1197,7 +1461,7 @@
           <p>La coa abre el agave en el campo. El jimador retira las pencas al ras y deja solo la piña, el corazón que sigue al horno.</p>
         </div>
         <figure>
-          <img src="assets/metodo-coa.jpg" width="1024" height="682" alt="Coa cortando la piña de un agave">
+          <img src="assets/metodo-coa.webp" width="1024" height="682" alt="Coa cortando la piña de un agave">
         </figure>
       </article>
       <article class="metodo-paso is-invertido">
@@ -1207,7 +1471,7 @@
           <p>Lo que queda es un corazón cerrado. En esa corteza está el almidón que la cocción lenta en horno de piedra convierte en miel.</p>
         </div>
         <figure>
-          <img src="assets/metodo-pina.jpg" width="1024" height="682" alt="Corteza de una piña de agave">
+          <img src="assets/metodo-pina.webp" width="1024" height="682" alt="Corteza de una piña de agave">
         </figure>
       </article>
       <article class="metodo-paso">
@@ -1217,7 +1481,7 @@
           <p>Las piñas cocidas se desgarran. La fibra suelta el dulzor que la fermentación natural va a transformar.</p>
         </div>
         <figure>
-          <img src="assets/metodo-fibra.jpg" width="682" height="1024" alt="Fibra de agave cocido sobre el molino">
+          <img src="assets/metodo-fibra.webp" width="682" height="1024" alt="Fibra de agave cocido sobre el molino">
         </figure>
       </article>
       <article class="metodo-paso is-invertido">
@@ -1227,7 +1491,7 @@
           <p>La doble destilación se vigila de cerca. El calor se lee y se sostiene hasta dejar el blanco limpio.</p>
         </div>
         <figure>
-          <img src="assets/metodo-medida.jpg" width="1024" height="682" alt="Termómetro del proceso de destilación">
+          <img src="assets/metodo-medida.webp" width="1024" height="682" alt="Termómetro del proceso de destilación">
         </figure>
       </article>
     </div>
@@ -1245,7 +1509,7 @@
     </header>
     <div class="altar-cuerpo">
       <figure class="altar-foto">
-        <img src="assets/altar-botellas.jpg" width="1024" height="768" alt="Botellas de Juan Minero Tequila Blanco sobre una mesa de madera">
+        <img src="assets/altar-botellas.webp" width="1024" height="768" alt="Botellas de Juan Minero Tequila Blanco sobre una mesa de madera">
       </figure>
       <div class="altar-receta">
         <p class="altar-etiqueta">Cóctel insignia</p>
@@ -1270,10 +1534,80 @@
     </div>
   </section>
 
+  <footer class="pie" aria-label="Pie de página">
+    <div class="pie-rejilla">
+      <div class="pie-marca">
+        <img src="assets/juan-minero-logo.webp" alt="Juan Minero Tequila, 100% de agave" loading="lazy">
+        <p>Un solo tequila.<em>Perfeccionado.</em></p>
+      </div>
+      <nav aria-label="Secciones">
+        <h2>Explora</h2>
+        <ul>
+          <li><a href="#leyenda">La leyenda</a></li>
+          <li><a href="#origen">El origen</a></li>
+          <li><a href="#proceso">Proceso único</a></li>
+          <li><a href="#metodo">El método</a></li>
+          <li><a href="#altar">El altar</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>El tequila</h2>
+        <ul class="pie-datos">
+          <li><span>Destilería</span><strong>Tequila, Jalisco, MX</strong></li>
+          <li><span>Contenido neto</span><strong>750 ml — 40% Alc. Vol.</strong></li>
+          <li><span>Certificación</span><strong>NOM 1639 · D.O.P. · CRT</strong></li>
+        </ul>
+      </div>
+    </div>
+    <p class="pie-aviso">El abuso en el consumo de este producto es nocivo para la salud</p>
+    <div class="pie-legal">
+      <p>© <span id="pie-anio">2026</span> Juan Minero Tequila. Todos los derechos reservados.</p>
+      <p>Prohibida su venta a menores de 18 años. Consumo responsable.</p>
+    </div>
+  </footer>
+
   <script>
     (function () {
-      const log = (...args) => console.info("[juan-minero]", ...args);
+      const log = () => {};
       const warn = (...args) => console.warn("[juan-minero]", ...args);
+
+      const edad = document.getElementById("edad");
+      if (edad && !document.documentElement.classList.contains("edad-ok")) {
+        const resto = [...document.body.children].filter((el) => el !== edad && el.tagName !== "SCRIPT");
+        resto.forEach((el) => { el.inert = true; });
+        const botonSi = edad.querySelector(".edad-si");
+        const botonNo = edad.querySelector(".edad-no");
+        botonSi.focus();
+        edad.addEventListener("keydown", (e) => {
+          if (e.key !== "Tab") return;
+          const enfocables = [...edad.querySelectorAll("button")].filter((b) => b.offsetParent !== null);
+          if (!enfocables.length) { e.preventDefault(); return; }
+          const primero = enfocables[0];
+          const ultimo = enfocables[enfocables.length - 1];
+          if (e.shiftKey && document.activeElement === primero) { e.preventDefault(); ultimo.focus(); }
+          else if (!e.shiftKey && document.activeElement === ultimo) { e.preventDefault(); primero.focus(); }
+        });
+        botonSi.addEventListener("click", () => {
+          try { localStorage.setItem("jm-edad", "si"); } catch (e) {}
+          resto.forEach((el) => { el.inert = false; });
+          edad.classList.add("is-saliendo");
+          const cerrar = () => {
+            document.documentElement.classList.add("edad-ok");
+            window.dispatchEvent(new Event("resize"));
+          };
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) cerrar();
+          else window.setTimeout(cerrar, 500);
+        });
+        botonNo.addEventListener("click", () => {
+          edad.querySelector("#edad-titulo").textContent = "Vuelve cuando seas mayor de edad";
+          edad.querySelector("#edad-texto").textContent = "Este sitio es solo para personas de 18 años o más. Gracias por tu honestidad.";
+          edad.querySelector(".edad-acciones").hidden = true;
+          edad.querySelector("#edad-titulo").setAttribute("tabindex", "-1");
+          edad.querySelector("#edad-titulo").focus();
+        });
+      }
+      const anio = document.getElementById("pie-anio");
+      if (anio) anio.textContent = new Date().getFullYear();
       const marca = document.querySelector(".brand img");
       const foto = document.querySelector(".bottle img");
 
@@ -1494,12 +1828,14 @@
         let maxDy = 0;
 
         const fondo = new Image();
-        fondo.src = "assets/giro/hd/fondo.jpg";
+        fondo.src = "assets/giro/hd/fondo.webp";
+        fondo.decode().catch(() => {});
         fondo.addEventListener("load", () => dibujar(mostrado));
 
+        let enMovimiento = false;
         const ajustarLienzo = () => {
           const caja = lienzo.getBoundingClientRect();
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, enMovimiento ? 1.25 : 2);
           const w = Math.max(1, Math.round(caja.width * dpr));
           const h = Math.max(1, Math.round(caja.height * dpr));
           if (lienzo.width !== w || lienzo.height !== h) {
@@ -1548,6 +1884,7 @@
           const imagen = new Image();
           const nombre = String(i).padStart(2, "0");
           imagen.src = `assets/giro/hd/${nombre}.webp`;
+          imagen.decode().catch(() => {});
           imagen.addEventListener("load", () => {
             listos += 1;
             if (listos === totalCuadros) log("Montaje de giro listo", `${totalCuadros} cuadros`);
@@ -1558,9 +1895,16 @@
         }
 
         // Mide cuánto debe viajar la botella para quedar al centro de la escena.
+        const bienvenida = seccionGiro.querySelector(".giro-bienvenida");
+        const texto = seccionGiro.querySelector(".giro-texto");
+        // Solo cambia la propiedad si el valor es distinto (menos recálculo de estilos por cuadro).
+        const poner = (el, prop, valor) => {
+          if (el && el.style.getPropertyValue(prop) !== valor) el.style.setProperty(prop, valor);
+        };
+
         const medirCentro = () => {
-          seccionGiro.style.setProperty("--dx", "0px");
-          seccionGiro.style.setProperty("--dy", "0px");
+          poner(marco, "--dx", "0px");
+          poner(marco, "--dy", "0px");
           const r = marco.getBoundingClientRect();
           const f = fijo.getBoundingClientRect();
           maxDx = f.left + f.width / 2 - (r.left + r.width / 2);
@@ -1574,11 +1918,11 @@
 
         const aplicarEstado = (v) => {
           const mover = fluido(v, 0, 0.5);
-          seccionGiro.style.setProperty("--viaje", v.toFixed(4));
-          seccionGiro.style.setProperty("--dx", `${(maxDx * mover).toFixed(1)}px`);
-          seccionGiro.style.setProperty("--dy", `${(maxDy * mover).toFixed(1)}px`);
-          seccionGiro.style.setProperty("--botella", reducido ? "1" : (1 - tramo(v, 0.64, 0.86)).toFixed(4));
-          seccionGiro.style.setProperty("--texto", tramo(v, 0.74, 0.97).toFixed(4));
+          poner(bienvenida, "--viaje", v.toFixed(3));
+          poner(marco, "--dx", `${(maxDx * mover).toFixed(1)}px`);
+          poner(marco, "--dy", `${(maxDy * mover).toFixed(1)}px`);
+          poner(marco, "--botella", reducido ? "1" : (1 - tramo(v, 0.64, 0.86)).toFixed(3));
+          poner(texto, "--texto", tramo(v, 0.74, 0.97).toFixed(3));
           const abrir = v > 0.75;
           if (abrir !== textoAbierto) {
             textoAbierto = abrir;
@@ -1599,6 +1943,10 @@
         const animar = (ahora) => {
           const dt = Math.min((ahora - (ultimo || ahora)) / 1000, 0.05);
           ultimo = ahora;
+          if (!enMovimiento) {
+            enMovimiento = true;
+            ajustarLienzo();
+          }
           // Suavizado independiente de los fps.
           mostrado += (destino - mostrado) * (1 - Math.exp(-dt * 7));
           if (Math.abs(destino - mostrado) < 0.0005) mostrado = destino;
@@ -1608,6 +1956,10 @@
           } else {
             enCurso = false;
             ultimo = 0;
+            // En reposo: vuelve a la resolución completa.
+            enMovimiento = false;
+            ajustarLienzo();
+            dibujar(mostrado);
           }
         };
         const pedirGiro = () => {
