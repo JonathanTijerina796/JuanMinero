@@ -1,75 +1,46 @@
-import sys
-from PIL import Image, ImageFilter, ImageChops
-G='/Users/jtijerina/Documents/JuanMinero/assets/giro/'
-BOTTLE_H=570.0; BOTTOM=791.5; CX=439.5   # montaje placement (frame coords 876x1024)
-OUT_H=740                                 # bottle height in HD frame px (≈ native)
-PAD=12
+"""Regenera los cuadros HD del giro de la botella.
+
+Paso 1 (recorte, macOS): compila y corre recortar.swift sobre cada foto de originales/
+    swiftc -O recortar.swift -o recortar
+    ./recortar originales/IMG_7238.jpeg recorte/01.png   (y así, en orden de giro)
+Paso 2: python3 build.py <carpeta_recortes>
+    - Normaliza cada botella (misma altura, base y centro).
+    - Aplica la corrección de color del primer cuadro (lut.json) a TODOS los cuadros.
+    - Escribe NN.webp (giro) y final.webp (último cuadro en máxima resolución).
+"""
+import sys, json, glob, os
+from PIL import Image
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+REC = sys.argv[1]
+GIRO_H = 1500      # alto de la botella en los cuadros del giro (px)
+FINAL_H = 3400     # alto de la botella en el cuadro final (px)
+ANCHO_REL = 320 / 740   # ancho del cuadro / alto de botella (mantiene FOTO en index.html)
+PAD_REL = 12 / 740
 
 def bbox(im):
-    return im.getchannel('A').point(lambda v:255 if v>128 else 0).getbbox()
+    return im.getchannel('A').point(lambda v: 255 if v > 128 else 0).getbbox()
 
-# 1) LUT: frame-1 colour correction (original 01.png -> montaje/001.jpg)
-o=Image.open(G+'01.png').convert('RGBA'); mo=Image.open(G+'montaje/001.jpg').convert('RGB')
-x,y,w=145,145,580; h=round(1024*w/783)
-r=o.resize((w,h),Image.LANCZOS)
-mask=r.getchannel('A').point(lambda v:255 if v>250 else 0).filter(ImageFilter.MinFilter(7))
-src=r.convert('RGB'); dst=mo.crop((x,y,x+w,y+h))
-luts=[]
-for c in range(3):
-    hs=src.getchannel(c).histogram(mask); hd=dst.getchannel(c).histogram(mask)
-    cs=[];t=0
-    for v in hs: t+=v; cs.append(t/sum(hs))
-    cd=[];t=0
-    for v in hd: t+=v; cd.append(t/sum(hd))
-    lut=[];j=0
-    for i in range(256):
-        while j<255 and cd[j]<cs[i]: j+=1
-        lut.append(j)
-    # smooth + monotonic
-    sm=[sum(lut[max(0,i-4):i+5])/len(lut[max(0,i-4):i+5]) for i in range(256)]
-    for i in range(1,256): sm[i]=max(sm[i],sm[i-1])
-    luts.append([round(v) for v in sm])
-print('lut samples', [[l[i] for i in (0,32,64,128,192,255)] for l in luts])
+def normalizar(im, alto):
+    b = bbox(im)
+    s = alto / (b[3] - b[1])
+    im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    b = bbox(im)
+    cx = (b[0] + b[2]) / 2
+    w = round(alto * ANCHO_REL); pad = round(alto * PAD_REL)
+    return im.crop((round(cx - w / 2), b[3] - alto - pad, round(cx - w / 2) + w, b[3] + pad))
 
-def grade(im):
-    rgb=im.convert('RGB'); a=im.getchannel('A')
-    out=Image.merge('RGB',[rgb.getchannel(c).point(luts[c]) for c in range(3)]).convert('RGBA'); out.putalpha(a); return out
+luts = json.load(open(os.path.join(AQUI, 'lut.json')))
+def graduar(im):
+    a = im.getchannel('A'); rgb = im.convert('RGB')
+    out = Image.merge('RGB', [rgb.getchannel(c).point(luts[c]) for c in range(3)]).convert('RGBA')
+    out.putalpha(a); return out
 
-# 2) frames: normalise (bottle height, centre, base) and grade
-boxes=[]
-for i in range(1,35):
-    im=Image.open(G+f'{i:02d}.png').convert('RGBA'); b=bbox(im)
-    s=OUT_H/(b[3]-b[1])
-    im=im.resize((round(im.width*s),round(im.height*s)),Image.LANCZOS)
-    b=bbox(im); boxes.append(b)
-    cx=(b[0]+b[2])/2
-    half=160
-    crop=im.crop((round(cx-half),b[3]-OUT_H-PAD,round(cx+half),b[3]+PAD))
-    grade(crop).save(G+f'hd/{i:02d}.webp',quality=94,alpha_quality=100,method=6)
-fw,fh=320,OUT_H+2*PAD
-k=BOTTLE_H/OUT_H
-print('frame size',fw,fh,'place x',CX-fw/2*k,'y',BOTTOM-(OUT_H+PAD)*k,'w',fw*k,'h',fh*k)
-
-# 3) background: montaje/001 with the bottle removed (fill from surroundings)
-bg=mo.copy()
-m=Image.new('L',bg.size,0)
-a=r.getchannel('A').point(lambda v:255 if v>8 else 0)
-m.paste(a,(x,y)); m=m.filter(ImageFilter.MaxFilter(9))
-inv=ImageChops.invert(m)
-fill=bg.copy()
-for rad in (60,30,15,6):
-    num=Image.composite(bg,Image.new('RGB',bg.size,0),inv).filter(ImageFilter.GaussianBlur(rad))
-    den=inv.filter(ImageFilter.GaussianBlur(rad))
-    est=Image.merge('RGB',[ImageChops.multiply(num.getchannel(c),Image.new('L',bg.size,255)) for c in range(3)])
-    # divide num by den
-    px=num.load(); dp=den.load(); ep=fill.load()
-    W,H=bg.size
-    for yy in range(H):
-        for xx in range(W):
-            d=dp[xx,yy]
-            if d>3 and (rad==60 or True):
-                p=px[xx,yy]; ep[xx,yy]=tuple(min(255,int(v*255/d)) for v in p)
-    break
-bg2=Image.composite(fill,bg,m.filter(ImageFilter.GaussianBlur(3)))
-bg2.save(G+'hd/fondo.jpg',quality=95,subsampling=0)
-print('done')
+archivos = sorted(glob.glob(os.path.join(REC, '[0-9][0-9].png')))
+for i, f in enumerate(archivos, 1):
+    im = Image.open(f).convert('RGBA')
+    graduar(normalizar(im, GIRO_H)).save(os.path.join(AQUI, f'{i:02d}.webp'), quality=90, alpha_quality=100, method=6)
+    if i == len(archivos):
+        graduar(normalizar(im, FINAL_H)).save(os.path.join(AQUI, 'final.webp'), quality=90, alpha_quality=100, method=6)
+    print(i, os.path.basename(f))
+print('cuadros:', len(archivos))
